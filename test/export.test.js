@@ -18,7 +18,7 @@ const dataLines = (csv) => csv.trim().split('\r\n').slice(1);
 
 test('writes one row per line with amounts to 2dp', () => {
   const [row] = dataLines(exportInvoices([invoice()], customers));
-  assert.ok(row.endsWith('Cabling,3,EUR,1.80,5.40,1.08,6.48'), row);
+  assert.ok(row.endsWith('Cabling,3,1.80,5.40,1.08,6.48,EUR'), row);
 });
 
 test('quotes names that contain commas', () => {
@@ -35,9 +35,9 @@ test('refuses an invoice with no lines', () => {
   assert.throws(() => exportInvoices([invoice({ lines: [] })], customers), /no lines/);
 });
 
-test('shows the currency next to the amounts', () => {
+test('adds currency as the last column so existing columns keep their place', () => {
   const [header] = exportInvoices([invoice()], customers).split('\r\n');
-  assert.ok(header.endsWith('Quantity,Currency,Unit price,Net,Tax,Gross'), header);
+  assert.ok(header.endsWith('Quantity,Unit price,Net,Tax,Gross,Currency'), header);
 });
 
 test('prints issue and due dates as plain dates', () => {

@@ -10,11 +10,11 @@ export const HEADER = [
   'Due',
   'Description',
   'Quantity',
-  'Currency',
   'Unit price',
   'Net',
   'Tax',
   'Gross',
+  'Currency',
 ];
 
 export function buildRows(invoices, customers) {
@@ -38,11 +38,11 @@ export function buildRows(invoices, customers) {
         dateOnly(invoice.dueAt),
         line.description,
         line.quantity,
-        invoice.currency,
         toDecimal(line.unitPrice),
         toDecimal(net),
         toDecimal(tax),
         toDecimal(net + tax),
+        invoice.currency,
       ]);
     }
   }
