@@ -1,4 +1,5 @@
 import { parseArgs } from 'node:util';
+import { dateOnly } from './dates.js';
 
 export const USAGE =
   'usage: node src/index.js <invoices.json> <customers.json> [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--customer id] [--out file]';
@@ -29,7 +30,7 @@ export function readOptions(argv) {
 // Both ends of the date range are included.
 export function selectInvoices(invoices, { from, to, customer } = {}) {
   return invoices.filter((invoice) => {
-    const issued = String(invoice.issuedAt).slice(0, 10);
+    const issued = dateOnly(invoice.issuedAt);
     if (from && issued < from) return false;
     if (to && issued > to) return false;
     return !customer || invoice.customerId === customer;
