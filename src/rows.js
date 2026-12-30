@@ -16,6 +16,9 @@ export const HEADER = [
   'Gross',
 ];
 
+// Same date rule as the --from/--to filter: the date as written, no time zone shift.
+const dateOnly = (timestamp) => String(timestamp).slice(0, 10);
+
 export function buildRows(invoices, customers) {
   let rows = [];
   for (const invoice of invoices) {
@@ -30,8 +33,8 @@ export function buildRows(invoices, customers) {
           customer ? customer.name : invoice.customerId,
           customer?.country ?? '',
           invoice.status,
-          invoice.issuedAt,
-          invoice.dueAt,
+          dateOnly(invoice.issuedAt),
+          dateOnly(invoice.dueAt),
           line.description,
           line.quantity,
           invoice.currency,

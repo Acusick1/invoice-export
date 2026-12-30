@@ -41,3 +41,8 @@ test('shows the currency next to the amounts', () => {
   assert.ok(header.endsWith('Quantity,Currency,Unit price,Net,Tax,Gross'), header);
   assert.ok(row.endsWith('Cabling,3,EUR,1.80,5.40,1.08,6.48'), row);
 });
+
+test('prints issue and due dates as plain dates', () => {
+  const [row] = dataLines(exportInvoices([invoice()], customers));
+  assert.ok(row.includes(',sent,2026-11-02,2026-12-02,Cabling,'), row);
+});
