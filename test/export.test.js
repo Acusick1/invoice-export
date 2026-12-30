@@ -46,3 +46,15 @@ test('prints issue and due dates as plain dates', () => {
   const [row] = dataLines(exportInvoices([invoice()], customers));
   assert.ok(row.includes(',sent,2026-11-02,2026-12-02,Cabling,'), row);
 });
+
+test('exports a large dump quickly', () => {
+  const count = 50_000;
+  const manyCustomers = Array.from({ length: count }, (_, i) => ({ id: `c${i}`, name: `Customer ${i}`, country: 'GB' }));
+  const many = Array.from({ length: count }, (_, i) => invoice({ number: `INV-${i}`, customerId: `c${i}` }));
+  const started = performance.now();
+  const rows = dataLines(exportInvoices(many, manyCustomers));
+  const elapsed = performance.now() - started;
+  assert.equal(rows.length, count);
+  assert.ok(rows[count - 1].startsWith(`INV-${count - 1},Customer ${count - 1},GB,`), rows[count - 1]);
+  assert.ok(elapsed < 1000, `took ${Math.round(elapsed)}ms`);
+});

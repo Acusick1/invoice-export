@@ -20,30 +20,32 @@ export const HEADER = [
 const dateOnly = (timestamp) => String(timestamp).slice(0, 10);
 
 export function buildRows(invoices, customers) {
-  let rows = [];
+  // First customer wins on a repeated id, as a find() over the list would.
+  const byId = new Map();
+  for (const customer of customers) {
+    if (!byId.has(customer.id)) byId.set(customer.id, customer);
+  }
+  const rows = [];
   for (const invoice of invoices) {
+    const customer = byId.get(invoice.customerId);
     for (const line of invoice.lines) {
-      const customer = customers.find((c) => c.id === invoice.customerId);
       const net = lineNet(line);
       const tax = lineTax(line);
-      rows = [
-        ...rows,
-        [
-          invoice.number,
-          customer ? customer.name : invoice.customerId,
-          customer?.country ?? '',
-          invoice.status,
-          dateOnly(invoice.issuedAt),
-          dateOnly(invoice.dueAt),
-          line.description,
-          line.quantity,
-          invoice.currency,
-          toDecimal(line.unitPrice),
-          toDecimal(net),
-          toDecimal(tax),
-          toDecimal(net + tax),
-        ],
-      ];
+      rows.push([
+        invoice.number,
+        customer ? customer.name : invoice.customerId,
+        customer?.country ?? '',
+        invoice.status,
+        dateOnly(invoice.issuedAt),
+        dateOnly(invoice.dueAt),
+        line.description,
+        line.quantity,
+        invoice.currency,
+        toDecimal(line.unitPrice),
+        toDecimal(net),
+        toDecimal(tax),
+        toDecimal(net + tax),
+      ]);
     }
   }
   return rows;
