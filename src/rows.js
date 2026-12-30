@@ -1,4 +1,5 @@
 import { lineNet, lineTax, toDecimal } from './money.js';
+import { dateOnly } from './dates.js';
 
 export const HEADER = [
   'Invoice',
@@ -16,18 +17,15 @@ export const HEADER = [
   'Gross',
 ];
 
-// Same date rule as the --from/--to filter: the date as written, no time zone shift.
-const dateOnly = (timestamp) => String(timestamp).slice(0, 10);
-
 export function buildRows(invoices, customers) {
-  // First customer wins on a repeated id, as a find() over the list would.
-  const byId = new Map();
+  // First customer wins on a repeated id.
+  const customersById = new Map();
   for (const customer of customers) {
-    if (!byId.has(customer.id)) byId.set(customer.id, customer);
+    if (!customersById.has(customer.id)) customersById.set(customer.id, customer);
   }
   const rows = [];
   for (const invoice of invoices) {
-    const customer = byId.get(invoice.customerId);
+    const customer = customersById.get(invoice.customerId);
     for (const line of invoice.lines) {
       const net = lineNet(line);
       const tax = lineTax(line);

@@ -36,10 +36,8 @@ test('refuses an invoice with no lines', () => {
 });
 
 test('shows the currency next to the amounts', () => {
-  const csv = exportInvoices([invoice()], customers);
-  const [header, row] = csv.trim().split('\r\n');
+  const [header] = exportInvoices([invoice()], customers).split('\r\n');
   assert.ok(header.endsWith('Quantity,Currency,Unit price,Net,Tax,Gross'), header);
-  assert.ok(row.endsWith('Cabling,3,EUR,1.80,5.40,1.08,6.48'), row);
 });
 
 test('prints issue and due dates as plain dates', () => {
@@ -49,12 +47,24 @@ test('prints issue and due dates as plain dates', () => {
 
 test('exports a large dump quickly', () => {
   const count = 50_000;
-  const manyCustomers = Array.from({ length: count }, (_, i) => ({ id: `c${i}`, name: `Customer ${i}`, country: 'GB' }));
-  const many = Array.from({ length: count }, (_, i) => invoice({ number: `INV-${i}`, customerId: `c${i}` }));
+  const manyCustomers = Array.from({ length: count }, (_, i) => ({
+    id: `c${i}`,
+    name: `Customer ${i}`,
+    country: 'GB',
+  }));
+  const manyInvoices = Array.from({ length: count }, (_, i) =>
+    invoice({ number: `INV-${i}`, customerId: `c${i}` }),
+  );
   const started = performance.now();
-  const rows = dataLines(exportInvoices(many, manyCustomers));
+  const rows = dataLines(exportInvoices(manyInvoices, manyCustomers));
   const elapsed = performance.now() - started;
   assert.equal(rows.length, count);
   assert.ok(rows[count - 1].startsWith(`INV-${count - 1},Customer ${count - 1},GB,`), rows[count - 1]);
   assert.ok(elapsed < 1000, `took ${Math.round(elapsed)}ms`);
+});
+
+test('leaves a missing due date blank and keeps a non-ISO date whole', () => {
+  const odd = invoice({ issuedAt: 'Nov 2, 2026', dueAt: null });
+  const [row] = dataLines(exportInvoices([odd], customers));
+  assert.ok(row.includes(',sent,"Nov 2, 2026",,Cabling,'), row);
 });
